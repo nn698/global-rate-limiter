@@ -1,11 +1,13 @@
+import redis
 from flask import jsonify
 import time
+from app.client_limits import get_client_limit
+from app.logger import logger
 
-LIMIT = 5
 WINDOW = 60
 
 def check(redis_client, client_id):
-
+    limit = get_client_limit(client_id)
     key = f"sliding:{client_id}"
 
     now = time.time()
@@ -14,7 +16,7 @@ def check(redis_client, client_id):
 
     count = redis_client.zcard(key)
 
-    if count >= LIMIT:
+    if count >= limit:
         return jsonify({
             "error": "Rate limit exceeded",
             "algorithm": "Sliding Window"
@@ -22,9 +24,11 @@ def check(redis_client, client_id):
 
     redis_client.zadd(key, {str(now): now})
     redis_client.expire(key, WINDOW)
-
+    logger.info(
+    f"Client={client_id} | Algorithm=Sliding Window | Status=ALLOWED"
+)
     return jsonify({
         "message": "Allowed",
         "algorithm": "Sliding Window",
-        "requests_left": LIMIT-count-1
+        "requests_left": limit-count-1
     })

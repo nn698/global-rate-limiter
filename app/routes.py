@@ -22,10 +22,13 @@ def home():
     selected_algorithm = ALGORITHMS[algorithm]
 
     # For now we'll identify users by IP
-    client_id = request.remote_addr
+    client_id = request.args.get("client",request.remote_addr)
 
     # Run the algorithm
-    return selected_algorithm.check(
-        redis_client=redis_client,
-        client_id=client_id
+    from app.limiter import run_rate_limiter
+    return run_rate_limiter(
+        selected_algorithm,
+        redis_client,
+        client_id
+
     )

@@ -1,7 +1,8 @@
-DEFAULT_LIMIT = 5
-DEFAULT_WINDOW = 60
+WINDOW = 60
 
-REDIS_HOST = "localhost"
-REDIS_PORT = 6379
-
-DEFAULT_ALGORITHM = "sliding"
+CLIENT_LIMITS = {
+    "clientA": 100,
+    "clientB": 5000,
+    "clientC": 20,
+    "default": 60
+}

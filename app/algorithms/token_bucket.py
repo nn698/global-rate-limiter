@@ -1,6 +1,7 @@
+import redis
 import time
 from flask import jsonify
-
+from app.logger import logger
 REFILL_RATE = 1
 CAPACITY = 5
 
@@ -47,7 +48,9 @@ def check(redis_client, client_id):
         "tokens":tokens,
         "last_refill":now
     })
-
+    logger.info(
+    f"Client={client_id} | Algorithm=Token Bucket | Status=ALLOWED"
+)
     return jsonify({
         "message":"Allowed",
         "algorithm":"Token Bucket",

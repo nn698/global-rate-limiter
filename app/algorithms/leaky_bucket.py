@@ -1,6 +1,8 @@
+import redis
 import time
 from flask import jsonify
-
+from app.client_limits import get_client_limit
+from app.logger import logger
 CAPACITY = 5
 LEAK_RATE = 1
 
@@ -39,7 +41,9 @@ def check(redis_client, client_id):
         "water":water,
         "last":now
     })
-
+    logger.info(
+    f"Client={client_id} | Algorithm=Leaky Bucket | Status=ALLOWED"
+)
     return jsonify({
         "message":"Allowed",
         "algorithm":"Leaky Bucket",
